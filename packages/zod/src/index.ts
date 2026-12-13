@@ -10,6 +10,8 @@ import {
   ZodArrayDef,
   ZodArray,
   ZodFirstPartyTypeKind,
+  ZodType,
+  type ZodEffects,
 } from 'zod';
 import { PartialDeep } from 'type-fest';
 import { isNotNestedPath, type TypedSchema, type TypedSchemaError, cleanupNonNestedPath } from 'vee-validate';
@@ -117,6 +119,11 @@ function processIssues(issues: ZodIssue[], errors: Record<string, TypedSchemaErr
 // Zod does not support extracting default values so the next best thing is manually extracting them.
 // https://github.com/colinhacks/zod/issues/1944#issuecomment-1406566175
 function getDefaults<Schema extends ZodSchema>(schema: Schema): unknown {
+  // .refine(), .superRefine() and .transform() wrap the schema in ZodEffects.
+  if (isEffectsSchema(schema)) {
+    return getDefaults(schema.innerType());
+  }
+
   if (!(schema instanceof ZodObject)) {
     return undefined;
   }
@@ -127,7 +134,7 @@ function getDefaults<Schema extends ZodSchema>(schema: Schema): unknown {
         return [key, value._def.defaultValue()];
       }
 
-      if (value instanceof ZodObject) {
+      if (value instanceof ZodObject || isEffectsSchema(value)) {
         return [key, getDefaults(value)];
       }
 
@@ -189,4 +196,8 @@ function isArraySchema(schema: ZodSchema): schema is ZodArray<any, any> {
 
 function isObjectSchema(schema: ZodSchema): schema is AnyZodObject {
   return getDefType(schema) === ZodFirstPartyTypeKind.ZodObject;
+}
+
+function isEffectsSchema(schema: unknown): schema is ZodEffects<any> {
+  return schema instanceof ZodType && getDefType(schema) === ZodFirstPartyTypeKind.ZodEffects;
 }
