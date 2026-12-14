@@ -702,3 +702,88 @@ test('uses transformed value as submitted value', async () => {
     expect.anything(),
   );
 });
+
+// #5156
+test('uses zod default values for initial values when the root schema has a refinement', async () => {
+  const initialSpy = vi.fn();
+  mountWithHoc({
+    setup() {
+      const schema = toTypedSchema(
+        z
+          .object({
+            name: z.string().default('test'),
+            unknownKey: z.string(),
+            object: z.object({
+              nestedKey: z.string(),
+              nestedDefault: z.string().default('nested'),
+            }),
+          })
+          .refine(() => true),
+      );
+
+      const { values } = useForm({
+        validationSchema: schema,
+      });
+
+      initialSpy(values);
+
+      return {
+        schema,
+      };
+    },
+    template: `<div></div>`,
+  });
+
+  await flushPromises();
+  await expect(initialSpy).toHaveBeenCalledTimes(1);
+  await expect(initialSpy).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      name: 'test',
+      object: {
+        nestedDefault: 'nested',
+      },
+    }),
+  );
+});
+
+// #5156
+test('uses zod default values for initial values when a nested object has a refinement', async () => {
+  const initialSpy = vi.fn();
+  mountWithHoc({
+    setup() {
+      const schema = toTypedSchema(
+        z.object({
+          name: z.string().default('test'),
+          object: z
+            .object({
+              nestedKey: z.string(),
+              nestedDefault: z.string().default('nested'),
+            })
+            .refine(() => true),
+        }),
+      );
+
+      const { values } = useForm({
+        validationSchema: schema,
+      });
+
+      initialSpy(values);
+
+      return {
+        schema,
+      };
+    },
+    template: `<div></div>`,
+  });
+
+  await flushPromises();
+  await expect(initialSpy).toHaveBeenCalledTimes(1);
+  await expect(initialSpy).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      name: 'test',
+      object: {
+        nestedDefault: 'nested',
+      },
+    }),
+  );
+});
