@@ -1,6 +1,10 @@
 name: CI
 
-on: [push, workflow_call]
+on:
+  push:
+    branches: [main, v4]
+  pull_request:
+  workflow_call:
 
 jobs:
   lint:
