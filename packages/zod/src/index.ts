@@ -131,7 +131,9 @@ function getDefaults<Schema extends ZodSchema>(schema: Schema): unknown {
   return Object.fromEntries(
     Object.entries(schema.shape).map(([key, value]) => {
       if (value instanceof ZodDefault) {
-        return [key, value._def.defaultValue()];
+        // zod 3 stores a function that returns the default, zod 4 stores the value itself.
+        const defaultValue: unknown = value._def.defaultValue;
+        return [key, typeof defaultValue === 'function' ? defaultValue() : defaultValue];
       }
 
       if (value instanceof ZodObject || isEffectsSchema(value)) {
@@ -199,5 +201,12 @@ function isObjectSchema(schema: ZodSchema): schema is AnyZodObject {
 }
 
 function isEffectsSchema(schema: unknown): schema is ZodEffects<any> {
-  return schema instanceof ZodType && getDefType(schema) === ZodFirstPartyTypeKind.ZodEffects;
+  if (!(schema instanceof ZodType)) {
+    return false;
+  }
+
+  // zod 4 schemas have no `typeName`, so `undefined` must not count as a match.
+  const type = getDefType(schema);
+
+  return type !== undefined && type === ZodFirstPartyTypeKind.ZodEffects;
 }

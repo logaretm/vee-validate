@@ -787,3 +787,14 @@ test('uses zod default values for initial values when a nested object has a refi
     }),
   );
 });
+
+test('still reads default values that are stored as functions', () => {
+  const schema = toTypedSchema(
+    z.object({
+      type: z.string().default(() => 'bar'),
+      alias: z.string(),
+    }),
+  );
+
+  expect(schema.cast?.({})).toEqual({ type: 'bar', alias: undefined });
+});
