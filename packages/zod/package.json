@@ -44,5 +44,8 @@
   },
   "peerDependencies": {
     "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "zod4": "npm:zod@^4"
   }
 }
