@@ -1405,6 +1405,49 @@ describe('useForm()', () => {
     expect(form.values.fname).toBe('test');
   });
 
+  test('resetting the form ignores field validation runs that were in flight', async () => {
+    mountWithHoc({
+      setup() {
+        const { meta, errors, resetForm } = useForm();
+        const { value } = useField<string>(
+          'field',
+          value =>
+            new Promise<string | boolean>(resolve => {
+              setTimeout(() => resolve(value ? true : REQUIRED_MESSAGE), 100);
+            }),
+        );
+
+        return {
+          meta,
+          errors,
+          value,
+          resetForm,
+        };
+      },
+      template: `
+      <input name="field" v-model="value" />
+      <span id="error">{{ errors.field }}</span>
+      <span id="pending">{{ meta.pending }}</span>
+      <button @click="resetForm()">Reset</button>
+    `,
+    });
+
+    const input = document.querySelector('input');
+    const error = document.querySelector('#error');
+    const pending = document.querySelector('#pending');
+
+    setValue(input as any, '');
+    await flushPromises();
+    expect(pending?.textContent).toBe('true');
+
+    dispatchEvent('button', 'click');
+    await flushPromises();
+    vi.advanceTimersByTime(200);
+    await flushPromises();
+    expect(error?.textContent).toBe('');
+    expect(pending?.textContent).toBe('false');
+  });
+
   test('reset field should make the dirty state false', async () => {
     let form!: FormContext<{ fname: string; lname: string }>;
 
