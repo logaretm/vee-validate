@@ -406,6 +406,63 @@ describe('valibot', () => {
     await expect(initialSpy).toHaveBeenCalledTimes(1);
     await expect(initialSpy).toHaveBeenLastCalledWith(expect.objectContaining({}));
   });
+
+  test('keeps default values when the initial values are invalid', async () => {
+    let values!: Record<string, unknown>;
+    mountWithHoc({
+      setup() {
+        const schema = toTypedSchema(
+          v.object({
+            email: v.pipe(v.string(), v.minLength(1)),
+            age: v.optional(v.number(), 11),
+          }),
+        );
+
+        const form = useForm({
+          validationSchema: schema,
+        });
+
+        values = form.values;
+
+        return {};
+      },
+      template: `<div></div>`,
+    });
+
+    await flushPromises();
+    expect(values).toEqual(expect.objectContaining({ age: 11 }));
+  });
+
+  // #5120
+  test('initializes nested objects so errors are reported on the nested fields', async () => {
+    let form!: ReturnType<typeof useForm>;
+    mountWithHoc({
+      setup() {
+        const schema = toTypedSchema(
+          v.object({
+            name: v.string(),
+            address: v.object({
+              city: v.string(),
+            }),
+          }),
+        );
+
+        form = useForm({
+          validationSchema: schema,
+        });
+
+        return {};
+      },
+      template: `<div></div>`,
+    });
+
+    await flushPromises();
+    expect(form.values).toEqual({ name: undefined, address: { city: undefined } });
+
+    form.validate();
+    await flushPromises();
+    expect(Object.keys(form.errors.value).sort()).toEqual(['address.city', 'name']);
+  });
 });
 
 test('reports required state on fields', async () => {

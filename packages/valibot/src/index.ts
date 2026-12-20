@@ -9,8 +9,7 @@ import {
   safeParseAsync,
   safeParse,
   BaseIssue,
-  getDefault,
-  optional,
+  getDefaults,
   ArraySchema,
   ObjectSchema,
   ErrorMessage,
@@ -68,7 +67,7 @@ export function toTypedSchema<
         return result.output;
       }
 
-      const defaults = getDefault(optional(valibotSchema));
+      const defaults = getDefaults(valibotSchema);
       if (isObject(defaults) && isObject(values)) {
         return merge(defaults, values);
       }
