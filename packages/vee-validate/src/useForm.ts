@@ -94,7 +94,8 @@ const PRIVATE_PATH_STATE_KEYS: (keyof PathState)[] = ['bails', 'fieldsCount', 'i
 
 function resolveInitialValues<TValues extends GenericObject = GenericObject>(opts?: FormOptions<TValues>): TValues {
   const givenInitial = opts?.initialValues || {};
-  const providedValues = { ...toValue(givenInitial) };
+  const initial = toValue(givenInitial);
+  const providedValues = Array.isArray(initial) ? [...initial] : { ...initial };
 
   return deepCopy(providedValues) as TValues;
 }
