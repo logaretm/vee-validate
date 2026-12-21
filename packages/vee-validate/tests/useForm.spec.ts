@@ -1490,3 +1490,37 @@ describe('useForm()', () => {
     expect(form.values.file).toEqual(f2);
   });
 });
+
+describe('useForm() with top-level array initialValues', () => {
+  test('keeps a top-level array as an array (#5148)', async () => {
+    let form: any;
+    mountWithHoc({
+      setup() {
+        form = useForm({ initialValues: [{ field1: 'field1', field2: 'field2' }] as any });
+
+        return {};
+      },
+      template: `<div />`,
+    });
+
+    await flushPromises();
+    expect(Array.isArray(form.values)).toBe(true);
+    expect(form.values).toEqual([{ field1: 'field1', field2: 'field2' }]);
+  });
+
+  test('keeps a top-level array passed as a ref', async () => {
+    let form: any;
+    mountWithHoc({
+      setup() {
+        form = useForm({ initialValues: ref([{ a: 1 }]) as any });
+
+        return {};
+      },
+      template: `<div />`,
+    });
+
+    await flushPromises();
+    expect(Array.isArray(form.values)).toBe(true);
+    expect(form.values).toEqual([{ a: 1 }]);
+  });
+});
