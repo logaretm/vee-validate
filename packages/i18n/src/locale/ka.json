@@ -8,7 +8,7 @@
     "between": "{field} უნდა იყოს 0:{min} და 1:{max}ს შორის",
     "confirmed": "{field} არ ემთხვევა {target}(ი)ს",
     "digits": "{field} უნდა შეიცავდეს ციფრებს და უნდა იყოს ზუსტად 0:{length}-ნიშნა",
-    "dimensions": "{field} უნდა იყოს 0:{width}x{height} ზომის (pixel)",
+    "dimensions": "{field} უნდა იყოს 0:{width}x1:{height} ზომის (pixel)",
     "email": "{field}-ს უნდა ჰქონდეს ელ-ფოსტის სწორი ფორმატი",
     "not_one_of": "{field} უნდა იყოს სწორი მნიშვნელობა",
     "ext": "{field} უნდა იყოს ფაილი",

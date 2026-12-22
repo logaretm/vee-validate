@@ -8,7 +8,7 @@
     "between": "{field} ต้องเป็นค่าระหว่าง 0:{min} และ 1:{max}",
     "confirmed": "การยืนยันข้อมูลของ {field} ไม่ตรงกัน",
     "digits": "{field} ต้องเป็นตัวเลขจำนวน 0:{length} หลักเท่านั้น",
-    "dimensions": "{field} ต้องมีขนาด 0:{width}x{height} px",
+    "dimensions": "{field} ต้องมีขนาด 0:{width}x1:{height} px",
     "email": "{field} ต้องเป็นรูปแบบอีเมล",
     "not_one_of": "{field} ต้องเป็นค่าที่กำหนดเท่านั้น",
     "ext": "{field} สกุลไฟล์ไม่ถูกต้อง",
