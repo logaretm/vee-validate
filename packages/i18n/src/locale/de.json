@@ -5,7 +5,7 @@
     "alpha": "{field} darf nur alphabetische Zeichen enthalten",
     "alpha_dash": "{field} darf alphanumerische Zeichen sowie Striche und Unterstriche enthalten",
     "alpha_num": "{field} darf nur alphanumerische Zeichen enthalten",
-    "alpha_spaces": "{field} darf nur alphanumerische Zeichen und Leerzeichen enthalten",
+    "alpha_spaces": "{field} darf nur Buchstaben und Leerzeichen enthalten",
     "between": "{field} muss zwischen 0:{min} und 1:{max} liegen",
     "confirmed": "Die Bestätigung von {field} stimmt nicht überein",
     "digits": "{field} muss numerisch sein und exakt 0:{length} Ziffern enthalten",
