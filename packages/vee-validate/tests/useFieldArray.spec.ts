@@ -577,3 +577,36 @@ test('errors are available to the newly inserted items', async () => {
   await flushPromises();
   expect(spanAt(1).textContent).toBeTruthy();
 });
+
+// #5149
+test('replacing a nested array with an empty one keeps the array in the form values', async () => {
+  interface Group {
+    title: string;
+    items: { name: string }[];
+  }
+
+  let form!: FormContext<{ groups: Group[] }>;
+  let array!: FieldArrayContext<{ name: string }>;
+  mountWithHoc({
+    setup() {
+      form = useForm<{ groups: Group[] }>({
+        initialValues: {
+          groups: [{ title: 'first group', items: [{ name: 'first item' }] }],
+        },
+      });
+
+      array = useFieldArray<{ name: string }>('groups[0].items');
+
+      return { fields: array.fields };
+    },
+    template: `
+      <Field v-for="(field, idx) in fields" :key="field.key" :name="'groups[0].items[' + idx + '].name'" />
+    `,
+  });
+
+  await flushPromises();
+  array.replace([]);
+  await flushPromises();
+
+  expect(form.values).toEqual({ groups: [{ title: 'first group', items: [] }] });
+});
