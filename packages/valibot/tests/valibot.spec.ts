@@ -1,6 +1,6 @@
 import { Ref, ref } from 'vue';
 import * as v from 'valibot';
-import { FieldMeta, useField, useForm } from '@/vee-validate';
+import { FieldMeta, FormContext, useField, useForm } from '@/vee-validate';
 import { toTypedSchema } from '@/valibot';
 import { mountWithHoc, flushPromises, setValue } from '../../vee-validate/tests/helpers';
 
@@ -292,6 +292,62 @@ describe('valibot', () => {
       }),
       expect.anything(),
     );
+  });
+
+  // #5120
+  test('creates nested objects and applies defaults when the initial values are incomplete', async () => {
+    let form!: FormContext;
+    mountWithHoc({
+      setup() {
+        form = useForm({
+          validationSchema: toTypedSchema(
+            v.object({
+              name: v.string('Name is required'),
+              address: v.object({
+                street: v.string('Street is required'),
+                country: v.optional(v.string(), 'US'),
+              }),
+            }),
+          ),
+        });
+
+        return {};
+      },
+      template: `<div></div>`,
+    });
+
+    await flushPromises();
+    expect(form.values).toEqual({ address: { country: 'US' } });
+
+    form.validate();
+    await flushPromises();
+    expect(form.errors.value).toEqual({ name: 'Name is required', 'address.street': 'Street is required' });
+  });
+
+  // #5120
+  test('does not change the default objects of the schema when it merges the initial values', async () => {
+    const validationSchema = toTypedSchema(
+      v.object({
+        name: v.string(),
+        object: v.optional(v.object({ nestedKey: v.optional(v.string()) }), {}),
+      }),
+    );
+
+    let first!: FormContext;
+    let second!: FormContext;
+    mountWithHoc({
+      setup() {
+        first = useForm({ validationSchema, initialValues: { object: { nestedKey: 'first form' } } });
+        second = useForm({ validationSchema });
+
+        return {};
+      },
+      template: `<div></div>`,
+    });
+
+    await flushPromises();
+    expect(first.values).toEqual({ object: { nestedKey: 'first form' } });
+    expect(second.values).toEqual({ object: {} });
   });
 
   test('uses valibot default values for initial values', async () => {
