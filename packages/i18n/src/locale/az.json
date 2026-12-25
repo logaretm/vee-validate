@@ -2,9 +2,9 @@
   "code": "az",
   "messages": {
     "alpha": "{field} yalnız hərflərdən ibarət olmalıdır",
-    "alpha_num": "{field} yalnız rəqəmlərdən ibarət ola bilər",
-    "alpha_dash": "{field} yalnız hərflər, rəqəmlər və defisdən ibarət ola bilər",
-    "alpha_spaces": "{field} yalnız rəqəmlərdən və ara simvolundan (space) ibarət ola bilər",
+    "alpha_num": "{field} yalnız hərf və rəqəmlərdən ibarət ola bilər",
+    "alpha_dash": "{field} yalnız hərf, rəqəm, defis (-) və alt xətt (_) simvollarından ibarət ola bilər",
+    "alpha_spaces": "{field} yalnız hərflərdən və boşluqlardan ibarət ola bilər",
     "between": "{field} yalnız 0:{min} və 1:{max} arası ola bilər",
     "confirmed": "{field} təsdiqləməsi yalnışdır",
     "digits": "{field} 0:{length} rəqəmdən ibarət olmalıdır",
