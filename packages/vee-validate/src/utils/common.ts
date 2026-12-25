@@ -104,6 +104,14 @@ function unset(object: Record<string, unknown> | unknown[], key: string | number
   }
 }
 
+function hasKey(container: unknown, key: string) {
+  if (Array.isArray(container)) {
+    return isIndex(key) && Number(key) < container.length;
+  }
+
+  return isObject(container) && key in container;
+}
+
 /**
  * Removes a nested property from object
  */
@@ -115,9 +123,11 @@ export function unsetPath(object: NestedRecord, path: string): void {
 
   const keys = path.split(/\.|\[(\d+)\]/).filter(Boolean);
   let acc: Record<string, unknown> = object;
+  let unsetValue = false;
   for (let i = 0; i < keys.length; i++) {
     // Last key, unset it
     if (i === keys.length - 1) {
+      unsetValue = hasKey(acc, keys[i]);
       unset(acc, keys[i]);
       break;
     }
@@ -128,6 +138,12 @@ export function unsetPath(object: NestedRecord, path: string): void {
     }
 
     acc = acc[keys[i]] as Record<string, unknown>;
+  }
+
+  // The value was already gone, so no container was emptied here. Pruning now would drop
+  // containers that were left empty on purpose, like an array replaced with an empty one.
+  if (!unsetValue) {
+    return;
   }
 
   const pathValues: (unknown | Record<string, unknown>)[] = keys.map((_, idx) => {
