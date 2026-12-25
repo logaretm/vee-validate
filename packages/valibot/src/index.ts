@@ -9,8 +9,7 @@ import {
   safeParseAsync,
   safeParse,
   BaseIssue,
-  getDefault,
-  optional,
+  getDefaults,
   ArraySchema,
   ObjectSchema,
   ErrorMessage,
@@ -31,7 +30,7 @@ import {
   VariantOptions,
   VariantIssue,
 } from 'valibot';
-import { isIndex, isObject, merge, normalizeFormPath } from '../../shared';
+import { isIndex, isObject, isPlainObject, merge, normalizeFormPath } from '../../shared';
 
 export function toTypedSchema<
   TSchema extends
@@ -68,9 +67,9 @@ export function toTypedSchema<
         return result.output;
       }
 
-      const defaults = getDefault(optional(valibotSchema));
+      const defaults = getDefaults(valibotSchema);
       if (isObject(defaults) && isObject(values)) {
-        return merge(defaults, values);
+        return merge(copyPlainObjects(defaults), values);
       }
 
       return values;
@@ -111,6 +110,17 @@ export function toTypedSchema<
   };
 
   return schema;
+}
+
+/**
+ * The defaults can contain objects that belong to the schema, copying them keeps `merge` from changing the schema.
+ */
+function copyPlainObjects(value: unknown): unknown {
+  if (!isObject(value) || !isPlainObject(value)) {
+    return value;
+  }
+
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, copyPlainObjects(item)]));
 }
 
 function processIssues(issues: BaseIssue<unknown>[], errors: Record<string, TypedSchemaError>): void {
