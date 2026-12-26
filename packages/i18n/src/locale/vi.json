@@ -1,19 +1,22 @@
 {
   "code": "vi",
   "messages": {
+    "_default": "Trường {field} không hợp lệ",
     "alpha": "{field} chỉ có thể chứa các kí tự chữ",
     "alpha_dash": "{field} có thể chứa các kí tự chữ (A-Z a-z), số (0-9), gạch ngang (-) và gạch dưới (_)",
     "alpha_num": "{field} chỉ có thể chứa các kí tự chữ và số",
-    "alpha_spaces": "{field} chỉ có thế chứa các kí tự và khoảng trắng",
+    "alpha_spaces": "{field} chỉ có thể chứa các kí tự chữ và khoảng trắng",
     "between": "{field} phải có giá trị nằm trong khoảng giữa 0:{min} và 1:{max}",
-    "confirmed": "{field} khác với {target}",
+    "confirmed": "{field} không khớp",
     "digits": "Trường {field} chỉ có thể chứa các kí tự số và bắt buộc phải có độ dài là 0:{length}",
     "dimensions": "{field} phải có chiều rộng 0:{width} pixels và chiều cao 1:{height} pixels",
     "email": "{field} phải là một địa chỉ email hợp lệ",
     "not_one_of": "{field} phải chứa một giá trị hợp lệ",
-    "ext": "{field} phải là một tệp",
+    "ext": "{field} phải là một tệp hợp lệ",
     "image": "Trường {field} phải là một ảnh",
-    "one_of": "{field} phải là một giá trị",
+    "integer": "{field} phải là số nguyên",
+    "length": "{field} phải có độ dài là 0:{length}",
+    "one_of": "{field} phải là một giá trị hợp lệ",
     "max": "{field} không thể có nhiều hơn 0:{length} kí tự",
     "max_value": "{field} phải nhỏ hơn hoặc bằng 0:{max}",
     "mimes": "{field} phải chứa kiểu tệp phù hợp",
@@ -23,6 +26,7 @@
     "regex": "{field} có định dạng không đúng",
     "required": "{field} là bắt buộc",
     "required_if": "{field} là bắt buộc",
-    "size": "{field} chỉ có thể chứa tệp nhỏ hơn 0:{size}KB"
+    "size": "{field} chỉ có thể chứa tệp nhỏ hơn 0:{size}KB",
+    "url": "{field} phải là một URL hợp lệ"
   }
 }
