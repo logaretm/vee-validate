@@ -187,6 +187,19 @@ type ArrayPathInternal<T, TraversedTypes = T> =
 // so assignable types don't leak onto the stack from the base.
 type ArrayPath<T> = T extends any ? ArrayPathInternal<T> : never;
 
+// Resolve one dot-separated segment, including consecutive indices such as matrix[0][1].
+type PathSegmentValue<T, K extends string> = T extends any
+  ? K extends keyof T
+    ? T[K]
+    : K extends `${infer Key}[${infer Index extends ArrayKey}]${infer Rest}`
+      ? PathSegmentValue<Key extends '' ? T : PathSegmentValue<T, Key>, `${Index}${Rest}`>
+      : K extends `${ArrayKey}`
+        ? T extends ReadonlyArray<infer V>
+          ? V
+          : never
+        : never
+  : never;
+
 /**
  * Type to evaluate the type which the given path points to.
  * @typeParam T - deeply nested type which is indexed by the path
@@ -194,27 +207,17 @@ type ArrayPath<T> = T extends any ? ArrayPathInternal<T> : never;
  * @example
  * ```
  * PathValue<{foo: {bar: string}}, 'foo.bar'> = string
- * PathValue<[number, string], '1'> = string
+ * PathValue<{pair: [number, string]}, 'pair[1]'> = string
  * ```
  */
 export type PathValue<T, P extends Path<T> | ArrayPath<T>> = T extends any
   ? P extends `${infer K}.${infer R}`
-    ? K extends keyof T
-      ? R extends Path<T[K]>
-        ? PathValue<T[K], R>
+    ? PathSegmentValue<T, K> extends infer V
+      ? R extends Path<V>
+        ? PathValue<V, R>
         : never
-      : K extends `${ArrayKey}`
-        ? T extends ReadonlyArray<infer V>
-          ? PathValue<V, R & Path<V>>
-          : never
-        : never
-    : P extends keyof T
-      ? T[P]
-      : P extends `${ArrayKey}`
-        ? T extends ReadonlyArray<infer V>
-          ? V
-          : never
-        : never
+      : never
+    : PathSegmentValue<T, P>
   : never;
 
 /**

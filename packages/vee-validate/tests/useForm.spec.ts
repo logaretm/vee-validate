@@ -769,6 +769,30 @@ describe('useForm()', () => {
   });
 
   describe('defineField', () => {
+    test('infers field values for bracketed array and tuple paths', () => {
+      mountWithHoc({
+        setup() {
+          const { defineField, setFieldValue } = useForm<{
+            items: { name: string }[];
+            matrix: [number, string][];
+          }>({ initialValues: { items: [{ name: 'before' }], matrix: [[1, 'a']] } });
+
+          const [item] = defineField('items[0]');
+          const [name] = defineField('items[0].name');
+          const [cell] = defineField('matrix[0][1]');
+
+          expectTypeOf(item.value).toEqualTypeOf<{ name: string }>();
+          expectTypeOf(name.value).toEqualTypeOf<string>();
+          expectTypeOf(cell.value).toEqualTypeOf<string>();
+
+          setFieldValue('items[0].name', 'after');
+          expect(name.value).toBe('after');
+          return {};
+        },
+        template: '<div />',
+      });
+    });
+
     test('creates bindable object to components', async () => {
       mountWithHoc({
         components: {
