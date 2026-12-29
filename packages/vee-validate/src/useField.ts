@@ -183,6 +183,13 @@ function _useField<TValue = unknown>(
         return result;
       }
 
+      // The field was reset while this run was in flight, so the result belongs to the pre-reset value.
+      if (!meta.validated) {
+        meta.pending = false;
+
+        return result;
+      }
+
       setState({ errors: result.errors });
       meta.pending = false;
       meta.valid = result.valid;

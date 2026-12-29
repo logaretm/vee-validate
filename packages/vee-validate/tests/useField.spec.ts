@@ -1,6 +1,6 @@
 import { FieldContext, FormContext, useField, useForm } from '@/vee-validate';
 import { defineComponent, onMounted, ref } from 'vue';
-import { mountWithHoc, setValue, flushPromises } from './helpers';
+import { mountWithHoc, setValue, flushPromises, dispatchEvent } from './helpers';
 
 describe('useField()', () => {
   const REQUIRED_MESSAGE = 'Field is required';
@@ -820,6 +820,48 @@ describe('useField()', () => {
     vi.advanceTimersByTime(200);
     await flushPromises();
     expect(error?.textContent).toBe('not b');
+  });
+
+  test('ignores the result of a validation run that was in flight when the field was reset', async () => {
+    mountWithHoc({
+      setup() {
+        const { value, errorMessage, meta, resetField } = useField<string>(
+          'field',
+          value =>
+            new Promise<string | boolean>(resolve => {
+              setTimeout(() => resolve(value ? true : REQUIRED_MESSAGE), 100);
+            }),
+        );
+
+        return {
+          value,
+          errorMessage,
+          meta,
+          resetField,
+        };
+      },
+      template: `
+      <input name="field" v-model="value" />
+      <span id="error">{{ errorMessage }}</span>
+      <span id="pending">{{ meta.pending }}</span>
+      <button @click="resetField()">Reset</button>
+    `,
+    });
+
+    const input = document.querySelector('input');
+    const error = document.querySelector('#error');
+    const pending = document.querySelector('#pending');
+
+    setValue(input as any, '');
+    await flushPromises();
+    expect(pending?.textContent).toBe('true');
+
+    dispatchEvent('button', 'click');
+    await flushPromises();
+    vi.advanceTimersByTime(200);
+    await flushPromises();
+    expect(error?.textContent).toBe('');
+    expect(pending?.textContent).toBe('false');
   });
 
   test('allows explicit forms to be provided via the form option', async () => {
