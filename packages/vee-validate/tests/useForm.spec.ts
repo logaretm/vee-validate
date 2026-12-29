@@ -1448,6 +1448,53 @@ describe('useForm()', () => {
     expect(pending?.textContent).toBe('false');
   });
 
+  test.each([true, 'Stale error'])(
+    'resetting a field by name ignores its validation run that was in flight (result: %s)',
+    async staleResult => {
+      let form!: FormContext<{ field: string }>;
+      let resolveStale!: (result: string | boolean) => void;
+
+      mountWithHoc({
+        setup() {
+          form = useForm({ initialValues: { field: 'initial' } });
+          const { value } = useField<string>('field', value =>
+            value === 'old'
+              ? new Promise<string | boolean>(resolve => {
+                  resolveStale = resolve;
+                })
+              : true,
+          );
+
+          return { value, errors: form.errors, meta: form.meta };
+        },
+        template: `
+        <input name="field" v-model="value" />
+        <span id="error">{{ errors.field }}</span>
+        <span id="pending">{{ meta.pending }}</span>
+      `,
+      });
+
+      await flushPromises();
+      const input = document.querySelector('input') as HTMLInputElement;
+      const error = document.querySelector('#error');
+      const pending = document.querySelector('#pending');
+
+      setValue(input, 'old');
+      await flushPromises();
+      expect(pending?.textContent).toBe('true');
+
+      form.resetField('field', { errors: ['Taken'] });
+      await flushPromises();
+      expect(error?.textContent).toBe('Taken');
+
+      resolveStale(staleResult);
+      await flushPromises();
+      expect(input.value).toBe('initial');
+      expect(error?.textContent).toBe('Taken');
+      expect(pending?.textContent).toBe('false');
+    },
+  );
+
   test('reset field should make the dirty state false', async () => {
     let form!: FormContext<{ fname: string; lname: string }>;
 
